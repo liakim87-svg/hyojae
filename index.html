@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>울산 계약제 교원 채용 심사 도우미 (통합판)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0f1f36',
+              900: '#1e3a5f',
+              800: '#254773',
+              700: '#2f588c',
+              100: '#e8eef5',
+              50: '#f3f6fa',
+            },
+            amberx: {
+              700: '#b45309',
+              600: '#d97706',
+              500: '#f59e0b',
+              100: '#fef3c7',
+              50: '#fffbeb',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.25rem;
+    }
+    .form-input {
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.85rem;
+      background-color: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+    .calc-cell {
+      background-color: #f3f6fa;
+      color: #1e3a5f;
+      font-weight: 700;
+    }
+    .grade-btn {
+      min-width: 52px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #475569;
+      transition: all 0.12s ease;
+    }
+    .grade-btn:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #d97706;
+      border-color: #d97706;
+    }
+    .grade-A { background-color: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .grade-B { background-color: #d1fae5; color: #047857; border-color: #6ee7b7; }
+    .grade-C { background-color: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .grade-D { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* 인쇄 / PDF 저장 전용 */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 0; margin: 0;
+      }
+      .no-print { display: none !important; }
+      .print-page {
+        page-break-after: always;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 10mm !important;
+      }
+      .print-page:last-child { page-break-after: auto; }
+      @page { size: A4 portrait; margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 및 관리 바 -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between py-2.5 gap-2">
+        <!-- 타이틀 -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-amberx-600 text-white flex items-center justify-center font-extrabold text-xs shadow">
+              울산
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
+                울산 계약제 교원 채용 심사 도우미 <span class="text-amberx-500 text-xs font-bold">(통합판)</span>
+              </h1>
+              <p id="header-subtitle" class="text-[11px] text-navy-100/80">
+                상북중학교 · 일반사회 · 1차 40 / 면접 60
+              </p>
+            </div>
+          </div>
+          <!-- 모바일 백업 단축 -->
+          <button onclick="backupJSON()" class="xl:hidden px-2.5 py-1.5 rounded bg-navy-800 border border-navy-700 text-[11px] font-semibold">백업</button>
+        </div>
+
+        <!-- 6개 핵심 탭 -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 xl:pb-0" aria-label="주 메뉴">
+          <button data-tab="intake" onclick="switchTab('intake')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            0. 접수·정량산출
+          </button>
+          <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            1. 기본 설정
+          </button>
+          <button data-tab="round1" onclick="switchTab('round1')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            2. 1차 서류
+          </button>
+          <button data-tab="interview" onclick="switchTab('interview')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            3. 2차 면접
+          </button>
+          <button data-tab="demo" onclick="switchTab('demo')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            4. 2차 수업실연
+          </button>
+          <button data-tab="results" onclick="switchTab('results')" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition">
+            5. 최종 결과
+          </button>
+        </nav>
+
+        <!-- 관리 바 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="loadExampleData()" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-amberx-100 border border-navy-700 text-[11px] font-semibold transition">
+            예시 데이터
+          </button>
+          <button onclick="confirmAction('resetScores')" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-white border border-navy-700 text-[11px] font-semibold transition">
+            점수 초기화
+          </button>
+          <button onclick="confirmAction('resetAll')" class="px-2.5 py-1.5 rounded-lg bg-rose-700/90 hover:bg-rose-600 text-white border border-rose-500/60 text-[11px] font-semibold transition">
+            전체 초기화
+          </button>
+          <button onclick="backupJSON()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold transition">
+            백업(.json)
+          </button>
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-amberx-600 hover:bg-amberx-700 text-white text-[11px] font-semibold transition">
+            불러오기(.json)
+            <input type="file" accept=".json" class="hidden" onchange="restoreJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 no-print">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <section id="tab-intake" class="tab-panel hidden space-y-5"></section>
+    <section id="tab-settings" class="tab-panel hidden space-y-5"></section>
+    <section id="tab-round1" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-interview" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-demo" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-results" class="tab-panel hidden space-y-5"></section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 no-print">
+    울산 계약제 교원 채용 심사 도우미 (통합 포터블 웹앱) · 모든 데이터는 현재 브라우저(localStorage)에만 안전하게 저장됩니다.
+  </footer>
+
+  <!-- 확인 모달 -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-bold text-navy-900">확인</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">취소</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 인쇄 미리보기 모달 -->
+  <div id="print-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-900/75 no-print">
+    <div class="bg-navy-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between shadow">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-0.5 rounded bg-amberx-600 text-white text-xs font-extrabold">A4 미리보기</span>
+        <h3 id="print-modal-title" class="font-bold text-sm sm:text-base">출력물 미리보기</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-amberx-600 hover:bg-amberx-700 text-white text-xs sm:text-sm font-bold shadow">
+          인쇄 / PDF 저장
+        </button>
+        <button onclick="closePrintModal()" class="px-3.5 py-2 rounded-lg bg-navy-700 hover:bg-navy-600 text-white text-xs sm:text-sm font-semibold">
+          닫기
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center gap-6" id="print-modal-body"></div>
+  </div>
+
+  <!-- 인쇄 전용 영역 -->
+  <div id="print-area" class="hidden print:block"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. 전역 상태 및 기본 설정 (상북중학교 일반사회 채용 기준 기본값)
+     *************************************************************************/
+    const STORAGE_KEY = 'ulsan_integrated_recruitment_v2';
+    const REF_DATE = new Date('2025-08-22');
+
+    const DEFAULT_SETTINGS = {
+      schoolName: '상북중학교',
+      subject: '일반사회',
+      round1Date: '2025-08-08',
+      round2Date: '2025-08-12',
+      weightRound1: 40,
+      weightInterview: 60,
+      weightDemo: 0,
+      round2Count: 3,
+      recommendCount: 1,
+      tieBreaker: 'round2', // 'round2' | 'round1' | 'shared'
+      decimals: 2,
+      demoEnabled: false,
+      round1JudgeCount: 3,
+      round1Judges: ['교감', '교육과정혁신부장', '학생안전복지부장', '심사위원4', '심사위원5', '심사위원6', '심사위원7', '심사위원8', '심사위원9', '심사위원10'],
+      round2JudgeCount: 3,
+      round2Judges: ['교감', '교육과정혁신부장', '학생안전복지부장', '심사위원4', '심사위원5', '심사위원6', '심사위원7', '심사위원8', '심사위원9', '심사위원10'],
+      r1QualItem: { name: '자기소개 내용', A: 10, B: 8, C: 6, D: 4 },
+      interviewItems: [
+        { id: 'iv_1', name: '인성', A: 15, B: 14, C: 13, D: 12 },
+        { id: 'iv_2', name: '교직관', A: 15, B: 14, C: 13, D: 12 },
+        { id: 'iv_3', name: '자질', A: 15, B: 14, C: 13, D: 12 },
+        { id: 'iv_4', name: '소양', A: 15, B: 14, C: 13, D: 12 }
+      ],
+      demoItems: [
+        { id: 'dm_1', name: '도입', A: 10, B: 8, C: 6, D: 4 },
+        { id: 'dm_2', name: '교수학습 활동', A: 10, B: 8, C: 6, D: 4 },
+        { id: 'dm_3', name: '수준별 지도', A: 10, B: 8, C: 6, D: 4 },
+        { id: 'dm_4', name: '정리 및 평가', A: 10, B: 8, C: 6, D: 4 }
+      ]
+    };
+
+    // 예시 응시자 5명 (정량 + 1차 정성 + 2차 면접 점수 포함)
+    function createExampleApplicants() {
+      return [
+        {
+          id: 101, name: '김민지', subject: '일반사회', birth: '1991-04-12', cert: '1급', gradYn: 'Y', pool: 'O',
+          verified: true, remark: '',
+          careers: [
+            { org: '언양고등학교', start: '2022-03-01', end: '2025-02-28', isSecondary: true, isHomeroom: true },
+            { org: '상북중학교', start: '2021-03-01', end: '2022-02-28', isSecondary: true, isHomeroom: false }
+          ],
+          r1QualGrades: ['A', 'A', 'B'],
+          ivGrades: { iv_1: ['A', 'A', 'B'], iv_2: ['A', 'B', 'A'], iv_3: ['A', 'A', 'A'], iv_4: ['B', 'A', 'A'] },
+          dmGrades: {}
+        },
+        {
+          id: 102, name: '이준호', subject: '일반사회', birth: '1988-11-03', cert: '1급', gradYn: 'N', pool: 'O',
+          verified: true, remark: '',
+          careers: [
+            { org: '범서중학교', start: '2022-09-01', end: '2025-02-28', isSecondary: true, isHomeroom: true }
+          ],
+          r1QualGrades: ['A', 'B', 'B'],
+          ivGrades: { iv_1: ['B', 'B', 'A'], iv_2: ['A', 'B', 'B'], iv_3: ['B', 'A', 'B'], iv_4: ['B', 'B', 'B'] },
+          dmGrades: {}
+        },
+        {
+          id: 103, name: '박서연', subject: '일반사회', birth: '1995-07-20', cert: '2급', gradYn: 'Y', pool: 'O',
+          verified: true, remark: '',
+          careers: [
+            { org: '구영중학교', start: '2023-03-01', end: '2025-02-28', isSecondary: true, isHomeroom: false }
+          ],
+          r1QualGrades: ['A', 'A', 'A'],
+          ivGrades: { iv_1: ['A', 'B', 'A'], iv_2: ['B', 'B', 'A'], iv_3: ['A', 'A', 'B'], iv_4: ['A', 'B', 'B'] },
+          dmGrades: {}
+        },
+        {
+          id: 104, name: '정태우', subject: '일반사회', birth: '1962-03-15', cert: '1급', gradYn: 'N', pool: 'X',
+          verified: false, remark: '연령 2순위 확인',
+          careers: [
+            { org: '울산고등학교', start: '2023-09-01', end: '2024-08-31', isSecondary: true, isHomeroom: true }
+          ],
+          r1QualGrades: ['B', 'C', 'B'],
+          ivGrades: {}, dmGrades: {}
+        },
+        {
+          id: 105, name: '최유나', subject: '일반사회', birth: '1998-01-28', cert: '2급', gradYn: 'N', pool: 'X',
+          verified: true, remark: '',
+          careers: [],
+          r1QualGrades: ['B', 'B', 'C'],
+          ivGrades: {}, dmGrades: {}
+        }
+      ];
+    }
+
+    let state = {
+      activeTab: 'intake',
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      applicants: createExampleApplicants()
+    };
+
+    // 접수·정량산출 폼 임시 상태
+    let formCareers = [{ org: '', start: '', end: '', isSecondary: true, isHomeroom: false }];
+    let editingApplicantIndex = -1;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.applicants)) {
+            state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), parsed.settings);
+            state.applicants = parsed.applicants;
+            state.activeTab = parsed.activeTab || 'intake';
+          }
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
+    }
+
+    /*************************************************************************
+     * 2. 계산 엔진 (연령, 경력, 정량 30점, 1차/2차/최종 순위)
+     *************************************************************************/
+    function calcDuration(startStr, endStr) {
+      if (!startStr || !endStr) return { days: 0, years: 0, months: 0, remDays: 0, label: '-' };
+      const s = new Date(startStr), e = new Date(endStr);
+      if (isNaN(s) || isNaN(e) || e < s) return { days: 0, years: 0, months: 0, remDays: 0, label: '날짜오류' };
+      const days = Math.floor((e - s) / 86400000) + 1;
+      const years = Math.floor(days / 365);
+      const months = Math.floor((days % 365) / 30);
+      const remDays = (days % 365) % 30;
+      return { days, years, months, remDays, label: `${years}년 ${months}개월 ${remDays}일` };
+    }
+
+    function daysToYMD(days) {
+      const years = Math.floor(days / 365);
+      const months = Math.floor((days % 365) / 30);
+      const remDays = (days % 365) % 30;
+      return { years, months, remDays, text: `${years}년 ${months}개월 ${remDays}일`, short: `${years}년 ${months}개월` };
+    }
+
+    function calcAgePriority(birthStr) {
+      if (!birthStr) return { age: null, short: '-', label: '생년월일 입력 시 판정', cls: 'bg-slate-100 border-slate-200 text-slate-500' };
+      const b = new Date(birthStr);
+      if (isNaN(b)) return { age: null, short: '-', label: '날짜 오류', cls: 'bg-slate-100 border-slate-200 text-slate-500' };
+      let age = REF_DATE.getFullYear() - b.getFullYear();
+      const m = REF_DATE.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && REF_DATE.getDate() < b.getDate())) age--;
+      if (age < 62) return { age, short: '1순위', label: `만 ${age}세 · 1순위 (만 62세 미만)`, cls: 'bg-emerald-50 border-emerald-300 text-emerald-700' };
+      if (age < 65) return { age, short: '2순위', label: `만 ${age}세 · 2순위 (만 62~65세 미만)`, cls: 'bg-amber-50 border-amber-300 text-amber-700' };
+      return { age, short: '임용불가', label: `만 ${age}세 · 임용불가 (만 65세 이상)`, cls: 'bg-rose-50 border-rose-300 text-rose-700' };
+    }
+
+    function calcQuantScores(cert, gradYn, careersArr) {
+      const certScore = cert === '1급' ? 10 : cert === '2급' ? 9 : 7;
+      const gradScore = gradYn === 'Y' ? 10 : 9;
+      let secDays = 0;
+      (careersArr || []).forEach(c => {
+        if (c.isSecondary) secDays += calcDuration(c.start, c.end).days;
+      });
+      const ymd = daysToYMD(secDays);
+      let careerScore = 7, careerTier = '1년 미만/미경력';
+      if (secDays >= 365 * 3) { careerScore = 10; careerTier = '3년 이상'; }
+      else if (secDays >= 365 * 2) { careerScore = 9; careerTier = '2~3년 미만'; }
+      else if (secDays >= 365) { careerScore = 8; careerTier = '1~2년 미만'; }
+      return { certScore, gradScore, secDays, ymd, careerScore, careerTier, quantTotal: certScore + gradScore + careerScore };
+    }
+
+    function formatNum(v) {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      return Number(v).toFixed(state.settings.decimals);
+    }
+
+    function computeAllData() {
+      const s = state.settings;
+      const r1QualMax = Number(s.r1QualItem.A) || 10;
+      const r1Max = 30 + r1QualMax;
+      const ivMax = s.interviewItems.reduce((sum, it) => sum + (Number(it.A) || 0), 0) || 1;
+      const dmMax = s.demoItems.reduce((sum, it) => sum + (Number(it.A) || 0), 0) || 1;
+
+      const list = state.applicants.map((app, idx) => {
+        const q = calcQuantScores(app.cert, app.gradYn, app.careers);
+        const ageInfo = calcAgePriority(app.birth);
+
+        // 1차 정성 평균
+        let r1qSum = 0, r1qCnt = 0;
+        for (let j = 0; j < s.round1JudgeCount; j++) {
+          const g = (app.r1QualGrades && app.r1QualGrades[j]) || '';
+          if (g && s.r1QualItem[g] !== undefined) { r1qSum += Number(s.r1QualItem[g]); r1qCnt++; }
+        }
+        const r1QualAvg = r1qCnt > 0 ? r1qSum / r1qCnt : 0;
+        const r1Total = q.quantTotal + r1QualAvg;
+        const r1Status = r1qCnt === s.round1JudgeCount ? '완료' : (r1qCnt > 0 ? '입력 중' : '미입력');
+
+        return {
+          app, idx, no: idx + 1, q, ageInfo,
+          r1QualAvg, r1QualCnt: r1qCnt, r1Total, r1Status
+        };
+      });
+
+      // 1차 순위 및 2차 대상자 선정
+      const sortedR1 = [...list].sort((a, b) => b.r1Total - a.r1Total);
+      let pS = null, pR = 0;
+      sortedR1.forEach((e, i) => {
+        if (pS !== null && Math.abs(e.r1Total - pS) < 1e-9) e.r1Rank = pR;
+        else { e.r1Rank = i + 1; pR = i + 1; pS = e.r1Total; }
+      });
+      const r2Limit = Math.max(1, Number(s.round2Count) || 1);
+      const cutRank = sortedR1.length >= r2Limit ? sortedR1[r2Limit - 1].r1Rank : null;
+      list.forEach(e => { e.isRound2 = (cutRank !== null && e.r1Rank <= cutRank); });
+
+      const r2List = list.filter(e => e.isRound2).sort((a, b) => a.no - b.no);
+
+      // 2차 면접 / 수업실연 / 최종 환산
+      r2List.forEach(e => {
+        // 면접
+        let ivTotal = 0, ivFilled = 0, ivCells = s.interviewItems.length * s.round2JudgeCount;
+        s.interviewItems.forEach(it => {
+          let sum = 0, cnt = 0;
+          const arr = (e.app.ivGrades && e.app.ivGrades[it.id]) || [];
+          for (let j = 0; j < s.round2JudgeCount; j++) {
+            const g = arr[j] || '';
+            if (g && it[g] !== undefined) { sum += Number(it[g]); cnt++; ivFilled++; }
+          }
+          if (cnt > 0) ivTotal += sum / cnt;
+        });
+        e.ivTotal = ivTotal;
+        e.ivFilled = ivFilled;
+        e.ivStatus = ivFilled === ivCells ? '완료' : (ivFilled > 0 ? '입력 중' : '미입력');
+
+        // 수업실연
+        let dmTotal = 0, dmFilled = 0, dmCells = s.demoItems.length * s.round2JudgeCount;
+        if (s.demoEnabled) {
+          s.demoItems.forEach(it => {
+            let sum = 0, cnt = 0;
+            const arr = (e.app.dmGrades && e.app.dmGrades[it.id]) || [];
+            for (let j = 0; j < s.round2JudgeCount; j++) {
+              const g = arr[j] || '';
+              if (g && it[g] !== undefined) { sum += Number(it[g]); cnt++; dmFilled++; }
+            }
+            if (cnt > 0) dmTotal += sum / cnt;
+          });
+          e.dmStatus = dmFilled === dmCells ? '완료' : (dmFilled > 0 ? '입력 중' : '미입력');
+        } else {
+          e.dmStatus = '미실시';
+        }
+        e.dmTotal = dmTotal;
+        e.dmFilled = dmFilled;
+
+        e.r1Conv = (e.r1Total / r1Max) * (Number(s.weightRound1) || 0);
+        e.ivConv = (e.ivTotal / ivMax) * (Number(s.weightInterview) || 0);
+        e.dmConv = s.demoEnabled ? (e.dmTotal / dmMax) * (Number(s.weightDemo) || 0) : 0;
+        e.finalTotal = e.r1Conv + e.ivConv + e.dmConv;
+        e.r2Sum = e.ivTotal + (s.demoEnabled ? e.dmTotal : 0);
+        e.isFinalComplete = (e.r1Status === '완료' && e.ivStatus === '완료' && (!s.demoEnabled || e.dmStatus === '완료'));
+      });
+
+      // 면접 순위
+      const sortedIv = [...r2List].sort((a, b) => b.ivTotal - a.ivTotal);
+      pS = null; pR = 0;
+      sortedIv.forEach((e, i) => {
+        if (e.ivFilled === 0) e.ivRank = null;
+        else if (pS !== null && Math.abs(e.ivTotal - pS) < 1e-9) e.ivRank = pR;
+        else { e.ivRank = i + 1; pR = i + 1; pS = e.ivTotal; }
+      });
+
+      // 최종 순위
+      const sortedFinal = [...r2List].sort((a, b) => {
+        if (Math.abs(b.finalTotal - a.finalTotal) > 1e-9) return b.finalTotal - a.finalTotal;
+        if (s.tieBreaker === 'round2') {
+          if (Math.abs(b.r2Sum - a.r2Sum) > 1e-9) return b.r2Sum - a.r2Sum;
+          return b.r1Total - a.r1Total;
+        } else if (s.tieBreaker === 'round1') {
+          if (Math.abs(b.r1Total - a.r1Total) > 1e-9) return b.r1Total - a.r1Total;
+          return b.r2Sum - a.r2Sum;
+        }
+        return 0;
+      });
+      const recLimit = Math.max(1, Number(s.recommendCount) || 1);
+      sortedFinal.forEach((e, i) => {
+        if (!e.isFinalComplete) { e.finalRank = null; e.resultLabel = ''; }
+        else if (s.tieBreaker === 'shared' && i > 0 && Math.abs(e.finalTotal - sortedFinal[i - 1].finalTotal) < 1e-9) {
+          e.finalRank = sortedFinal[i - 1].finalRank;
+          e.resultLabel = e.finalRank <= recLimit ? `${e.finalRank}순위 추천` : '';
+        } else {
+          e.finalRank = i + 1;
+          e.resultLabel = e.finalRank <= recLimit ? `${e.finalRank}순위 추천` : '';
+        }
+      });
+
+      // 동명이인 체크
+      const nameCount = {};
+      state.applicants.forEach(a => { const n = (a.name || '').trim(); if (n) nameCount[n] = (nameCount[n] || 0) + 1; });
+      const duplicateNames = Object.keys(nameCount).filter(n => nameCount[n] > 1);
+
+      return { r1Max, r1QualMax, ivMax, dmMax, list, r2List, sortedFinal, duplicateNames };
+    }
+
+    /*************************************************************************
+     * 3. UI 공통 헬퍼 (토스트, 모달, 탭 전환, 백업/복원)
+     *************************************************************************/
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amberx-600' : type === 'error' ? 'bg-rose-600' : 'bg-navy-900';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-opacity duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2400);
+    }
+
+    function badgeHtml(status) {
+      if (status === '완료') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">완료</span>`;
+      if (status === '입력 중') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">입력 중</span>`;
+      if (status === '미실시') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">미실시</span>`;
+      if (status === '확인 필요') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">확인 필요</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">미입력</span>`;
+    }
+
+    let pendingConfirm = null;
+    function confirmAction(type) {
+      const title = document.getElementById('confirm-title');
+      const msg = document.getElementById('confirm-message');
+      if (type === 'resetScores') {
+        title.textContent = '심사 점수 초기화';
+        msg.textContent = '응시자 명단과 자동 계산된 정량점수는 유지하고, 심사위원이 입력한 정성/면접/수업실연 점수만 초기화합니다.';
+        pendingConfirm = () => {
+          state.applicants.forEach(a => { a.r1QualGrades = []; a.ivGrades = {}; a.dmGrades = {}; });
+          saveState(); renderActiveTab();
+          showToast('심사 점수가 초기화되었습니다.', 'success');
+        };
+      } else {
+        title.textContent = '전체 초기화';
+        msg.textContent = '응시자 명단과 모든 점수를 삭제합니다. 기본 설정은 유지됩니다. 계속하시겠습니까?';
+        pendingConfirm = () => {
+          state.applicants = [];
+          saveState(); renderActiveTab();
+          showToast('전체 응시자 데이터가 초기화되었습니다.', 'warning');
+        };
+      }
+      document.getElementById('confirm-ok-btn').onclick = () => { if (pendingConfirm) pendingConfirm(); closeConfirmModal(); };
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function loadExampleData() {
+      state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      state.applicants = createExampleApplicants();
+      saveState(); updateHeader(); renderActiveTab();
+      showToast('상북중학교 예시 데이터(5명)가 로드되었습니다.', 'success');
+    }
+
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.settings.schoolName}_채용심사백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('데이터 백업(.json) 파일이 저장되었습니다.', 'success');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.settings && Array.isArray(parsed.applicants)) {
+            state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), parsed.settings);
+            state.applicants = parsed.applicants;
+            saveState(); updateHeader(); renderActiveTab();
+            showToast('백업 데이터를 성공적으로 불러왔습니다.', 'success');
+          } else {
+            showToast('올바른 백업 파일 형식이 아닙니다.', 'error');
+          }
+        } catch (err) {
+          showToast('파일을 읽는 중 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function updateHeader() {
+      const s = state.settings;
+      document.getElementById('header-subtitle').textContent =
+        `${s.schoolName} · ${s.subject} · 1차 ${s.weightRound1} / 면접 ${s.weightInterview}${s.demoEnabled ? ` / 수업실연 ${s.weightDemo}` : ''}`;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-tab px-3 py-2 rounded-lg text-xs font-extrabold whitespace-nowrap transition bg-amberx-600 text-white shadow'
+          : 'nav-tab px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition text-navy-100 hover:bg-navy-800 hover:text-white';
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      updateHeader();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveTab() {
+      const computed = computeAllData();
+      if (state.activeTab === 'intake') renderIntakeTab(computed);
+      else if (state.activeTab === 'settings') renderSettingsTab(computed);
+      else if (state.activeTab === 'round1') renderRound1Tab(computed);
+      else if (state.activeTab === 'interview') renderRound2Tab('interview', computed);
+      else if (state.activeTab === 'demo') renderRound2Tab('demo', computed);
+      else if (state.activeTab === 'results') renderResultsTab(computed);
+    }
+
+    /*************************************************************************
+     * 4. [0. 접수·정량산출] 탭 (신규 통합 탭)
+     *************************************************************************/
+    function renderIntakeTab(computed) {
+      const el = document.getElementById('tab-intake');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- 좌측 입력 폼 -->
+          <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-navy-900">0. 응시원서 접수 및 정량점수 자동 산출</h2>
+                <p class="text-xs text-slate-500 mt-0.5">상북중학교 서식 4-2(응시원서) 및 서식 1(정량평가 30점) 기준이 자동 적용됩니다.</p>
+              </div>
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+                외부 접수 JSON/CSV 일괄 가져오기
+                <input type="file" accept=".json,.csv" class="hidden" onchange="importExternalApplicants(event)" />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">성명 *</label>
+                <input id="in-name" type="text" placeholder="예: 홍길동" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">지원 과목</label>
+                <input id="in-subject" type="text" value="${state.settings.subject}" class="form-input font-semibold text-navy-900" />
+              </div>
+              <div>
+                <label class="form-label">인력풀 등록 여부</label>
+                <select id="in-pool" class="form-input">
+                  <option value="O">O (등록)</option>
+                  <option value="X">X (미등록)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">생년월일 (2025-08-22 기준)</label>
+                <input id="in-birth" type="date" onchange="updateIntakePreview()" class="form-input" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label">연령 우선순위 자동 판정</label>
+                <div id="in-age-badge" class="h-[38px] px-3 rounded-lg border flex items-center text-xs font-bold bg-slate-100 border-slate-200 text-slate-500">
+                  생년월일 입력 시 자동 판정
+                </div>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label">교원자격증 등급 (10점)</label>
+                <select id="in-cert" onchange="updateIntakePreview()" class="form-input font-semibold">
+                  <option value="1급">중등 1급 정교사 (10점)</option>
+                  <option value="2급" selected>중등 2급 정교사 (9점)</option>
+                  <option value="준교사">중등 준교사 (7점)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">대학원 수학 여부 (10점)</label>
+                <select id="in-grad" onchange="updateIntakePreview()" class="form-input font-semibold">
+                  <option value="N">미수학 (9점)</option>
+                  <option value="Y">수학 (10점)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 경력 사항 동적 테이블 -->
+            <div class="space-y-2 pt-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-navy-900">경력 사항 입력 (자동 기간 합산)</h3>
+                <button onclick="addFormCareer()" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ 경력 행 추가</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[600px]">
+                  <thead>
+                    <tr class="bg-navy-100 text-navy-900">
+                      <th class="p-2 border border-slate-200">근무기관</th>
+                      <th class="p-2 border border-slate-200 w-32">시작일</th>
+                      <th class="p-2 border border-slate-200 w-32">종료일</th>
+                      <th class="p-2 border border-slate-200 w-16 text-center">중·고</th>
+                      <th class="p-2 border border-slate-200 w-16 text-center">담임</th>
+                      <th class="p-2 border border-slate-200 w-24 text-center">계산 기간</th>
+                      <th class="p-2 border border-slate-200 w-10 text-center">삭제</th>
+                    </tr>
+                  </thead>
+                  <tbody id="in-career-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 실시간 정량점수 요약 카드 -->
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold">실시간 정량점수 자동 산출</h3>
+                <p class="text-[11px] text-amberx-100">서식 1 기준 (총 30점 만점)</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amberx-600 text-[11px] font-bold">자동 계산</span>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-slate-800">1. 전공/자격 등급</div>
+                  <div id="pv-cert-desc" class="text-[11px] text-slate-500">중등 2급</div>
+                </div>
+                <div class="text-base font-extrabold text-navy-900"><span id="pv-cert-score">9</span><span class="text-xs font-normal text-slate-400">/10</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-slate-800">2. 대학원 수학 여부</div>
+                  <div id="pv-grad-desc" class="text-[11px] text-slate-500">미수학</div>
+                </div>
+                <div class="text-base font-extrabold text-navy-900"><span id="pv-grad-score">9</span><span class="text-xs font-normal text-slate-400">/10</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-slate-800">3. 중등 경력 (중·고)</div>
+                  <div id="pv-career-desc" class="text-[11px] text-slate-500">0년 0개월 (1년 미만)</div>
+                </div>
+                <div class="text-base font-extrabold text-navy-900"><span id="pv-career-score">7</span><span class="text-xs font-normal text-slate-400">/10</span></div>
+              </div>
+              <div class="p-4 rounded-xl bg-amberx-50 border-2 border-amberx-500/40 flex justify-between items-center">
+                <span class="font-extrabold text-navy-900 text-sm">총 정량점수</span>
+                <span class="text-2xl font-extrabold text-amberx-700"><span id="pv-total">25</span><span class="text-xs text-slate-500 font-bold"> / 30점</span></span>
+              </div>
+              <button onclick="registerApplicant()" id="btn-register" class="w-full py-3 rounded-xl bg-amberx-600 hover:bg-amberx-700 text-white font-extrabold text-sm shadow transition">
+                응시자 등록 & 1차 서류 자동 반영
+              </button>
+              <button onclick="clearIntakeForm()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                입력 폼 비우기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 접수된 응시자 정량점수 대조표 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-navy-900">접수된 응시자 정량점수 대조표 (${computed.list.length}명)</h3>
+            <span class="text-xs text-slate-500">증빙서류 확인 체크 시 <b>2. 1차 서류</b> 탭에 '증빙 확인' 배지가 자동 표시됩니다.</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-navy-900 text-white text-center">
+                  <th class="p-2 border border-navy-700 w-12">번호</th>
+                  <th class="p-2 border border-navy-700 w-24">성명</th>
+                  <th class="p-2 border border-navy-700 w-20">연령</th>
+                  <th class="p-2 border border-navy-700 w-16">인력풀</th>
+                  <th class="p-2 border border-navy-700">자격(10)</th>
+                  <th class="p-2 border border-navy-700">대학원(10)</th>
+                  <th class="p-2 border border-navy-700">중등경력(10)</th>
+                  <th class="p-2 border border-navy-700 w-24">정량소계(30)</th>
+                  <th class="p-2 border border-navy-700 w-20">증빙확인</th>
+                  <th class="p-2 border border-navy-700 w-28">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${computed.list.length === 0 ? `
+                  <tr><td colspan="10" class="p-8 text-center text-slate-400">접수된 응시자가 없습니다.</td></tr>
+                ` : computed.list.map(e => `
+                  <tr class="border-b border-slate-200 hover:bg-slate-50 text-center">
+                    <td class="p-2 calc-cell">${e.no}</td>
+                    <td class="p-2 font-bold text-navy-900">${e.app.name}</td>
+                    <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${e.ageInfo.cls}">${e.ageInfo.short}</span></td>
+                    <td class="p-2 font-bold">${e.app.pool || 'X'}</td>
+                    <td class="p-2">${e.app.cert} (${e.q.certScore})</td>
+                    <td class="p-2">${e.app.gradYn === 'Y' ? '수학' : '미수학'} (${e.q.gradScore})</td>
+                    <td class="p-2">${e.q.ymd.short} (${e.q.careerScore})</td>
+                    <td class="p-2 font-extrabold text-amberx-700 bg-amberx-50">${e.q.quantTotal}</td>
+                    <td class="p-2">
+                      <input type="checkbox" ${e.app.verified ? 'checked' : ''} onchange="toggleVerified(${e.idx}, this.checked)" class="w-4 h-4 accent-emerald-600 cursor-pointer" />
+                    </td>
+                    <td class="p-2 space-x-1">
+                      <button onclick="editApplicant(${e.idx})" class="px-2 py-1 text-xs rounded bg-navy-100 text-navy-900 font-bold hover:bg-navy-200">수정</button>
+                      <button onclick="deleteApplicant(${e.idx})" class="px-2 py-1 text-xs rounded bg-rose-50 text-rose-600 font-bold hover:bg-rose-100">삭제</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      renderFormCareers();
+      updateIntakePreview();
+    }
+
+    function renderFormCareers() {
+      const tbody = document.getElementById('in-career-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = formCareers.map((c, i) => `
+        <tr class="bg-white border-b border-slate-200">
+          <td class="p-1.5 border-r border-slate-200"><input type="text" value="${c.org || ''}" onchange="formCareers[${i}].org=this.value" placeholder="예: 울산중학교" class="w-full px-2 py-1 border border-slate-200 rounded" /></td>
+          <td class="p-1.5 border-r border-slate-200"><input type="date" value="${c.start || ''}" onchange="formCareers[${i}].start=this.value; renderFormCareers(); updateIntakePreview();" class="w-full px-1 py-1 border border-slate-200 rounded" /></td>
+          <td class="p-1.5 border-r border-slate-200"><input type="date" value="${c.end || ''}" onchange="formCareers[${i}].end=this.value; renderFormCareers(); updateIntakePreview();" class="w-full px-1 py-1 border border-slate-200 rounded" /></td>
+          <td class="p-1.5 text-center border-r border-slate-200"><input type="checkbox" ${c.isSecondary ? 'checked' : ''} onchange="formCareers[${i}].isSecondary=this.checked; updateIntakePreview();" class="w-4 h-4 accent-navy-900" /></td>
+          <td class="p-1.5 text-center border-r border-slate-200"><input type="checkbox" ${c.isHomeroom ? 'checked' : ''} onchange="formCareers[${i}].isHomeroom=this.checked;" class="w-4 h-4 accent-amberx-600" /></td>
+          <td class="p-1.5 text-center border-r border-slate-200 calc-cell">${calcDuration(c.start, c.end).label}</td>
+          <td class="p-1.5 text-center"><button onclick="removeFormCareer(${i})" class="text-rose-500 font-bold">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addFormCareer() { formCareers.push({ org: '', start: '', end: '', isSecondary: true, isHomeroom: false }); renderFormCareers(); }
+    function removeFormCareer(i) {
+      if (formCareers.length <= 1) formCareers[0] = { org: '', start: '', end: '', isSecondary: true, isHomeroom: false };
+      else formCareers.splice(i, 1);
+      renderFormCareers(); updateIntakePreview();
+    }
+
+    function updateIntakePreview() {
+      const birthEl = document.getElementById('in-birth');
+      if (!birthEl) return;
+      const ageInfo = calcAgePriority(birthEl.value);
+      const badge = document.getElementById('in-age-badge');
+      badge.textContent = ageInfo.label;
+      badge.className = `h-[38px] px-3 rounded-lg border flex items-center text-xs font-bold ${ageInfo.cls}`;
+
+      const cert = document.getElementById('in-cert').value;
+      const grad = document.getElementById('in-grad').value;
+      const q = calcQuantScores(cert, grad, formCareers);
+      document.getElementById('pv-cert-desc').textContent = `중등 ${cert}`;
+      document.getElementById('pv-cert-score').textContent = q.certScore;
+      document.getElementById('pv-grad-desc').textContent = grad === 'Y' ? '대학원 수학' : '대학원 미수학';
+      document.getElementById('pv-grad-score').textContent = q.gradScore;
+      document.getElementById('pv-career-desc').textContent = `${q.ymd.short} (${q.careerTier})`;
+      document.getElementById('pv-career-score').textContent = q.careerScore;
+      document.getElementById('pv-total').textContent = q.quantTotal;
+    }
+
+    function registerApplicant() {
+      const name = document.getElementById('in-name').value.trim();
+      if (!name) return showToast('응시자 성명을 입력해주세요.', 'warning');
+      const data = {
+        name,
+        subject: document.getElementById('in-subject').value.trim() || state.settings.subject,
+        birth: document.getElementById('in-birth').value,
+        cert: document.getElementById('in-cert').value,
+        gradYn: document.getElementById('in-grad').value,
+        pool: document.getElementById('in-pool').value,
+        careers: JSON.parse(JSON.stringify(formCareers))
+      };
+
+      if (editingApplicantIndex >= 0 && state.applicants[editingApplicantIndex]) {
+        Object.assign(state.applicants[editingApplicantIndex], data);
+        editingApplicantIndex = -1;
+        showToast(`${name} 응시자 정보가 수정되어 1차 서류에 반영되었습니다.`, 'success');
+      } else {
+        state.applicants.push(Object.assign({ id: Date.now(), verified: false, remark: '', r1QualGrades: [], ivGrades: {}, dmGrades: {} }, data));
+        showToast(`${name} 응시자가 등록되어 1차 서류 탭에 자동 반영되었습니다.`, 'success');
+      }
+      saveState();
+      clearIntakeForm();
+      renderActiveTab();
+    }
+
+    function editApplicant(idx) {
+      const a = state.applicants[idx];
+      if (!a) return;
+      editingApplicantIndex = idx;
+      document.getElementById('in-name').value = a.name || '';
+      document.getElementById('in-subject').value = a.subject || state.settings.subject;
+      document.getElementById('in-birth').value = a.birth || '';
+      document.getElementById('in-cert').value = a.cert || '2급';
+      document.getElementById('in-grad').value = a.gradYn || 'N';
+      document.getElementById('in-pool').value = a.pool || 'X';
+      formCareers = (a.careers && a.careers.length) ? JSON.parse(JSON.stringify(a.careers)) : [{ org: '', start: '', end: '', isSecondary: true, isHomeroom: false }];
+      document.getElementById('btn-register').textContent = '수정 내용 저장 & 1차 서류 갱신';
+      renderFormCareers(); updateIntakePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearIntakeForm() {
+      editingApplicantIndex = -1;
+      const n = document.getElementById('in-name');
+      if (n) n.value = '';
+      const b = document.getElementById('in-birth');
+      if (b) b.value = '';
+      const btn = document.getElementById('btn-register');
+      if (btn) btn.textContent = '응시자 등록 & 1차 서류 자동 반영';
+      formCareers = [{ org: '', start: '', end: '', isSecondary: true, isHomeroom: false }];
+      renderFormCareers(); updateIntakePreview();
+    }
+
+    function toggleVerified(idx, checked) { state.applicants[idx].verified = checked; saveState(); renderActiveTab(); }
+    function deleteApplicant(idx) { state.applicants.splice(idx, 1); saveState(); renderActiveTab(); showToast('삭제되었습니다.', 'info'); }
+
+    function importExternalApplicants(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          if (file.name.endsWith('.json')) {
+            const arr = JSON.parse(e.target.result);
+            if (!Array.isArray(arr)) throw new Error();
+            arr.forEach(item => {
+              state.applicants.push({
+                id: Date.now() + Math.random(),
+                name: item.name || '미기재',
+                subject: item.subject || state.settings.subject,
+                birth: item.birth || '',
+                cert: item.cert || '2급',
+                gradYn: item.gradYn || 'N',
+                pool: item.pool || 'X',
+                verified: false,
+                remark: '',
+                careers: Array.isArray(item.careers) ? item.careers : [],
+                r1QualGrades: [], ivGrades: {}, dmGrades: {}
+              });
+            });
+            saveState(); renderActiveTab();
+            showToast(`${arr.length}명의 외부 접수 데이터를 가져왔습니다.`, 'success');
+          } else {
+            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+            let added = 0;
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+              if (cols[2]) {
+                state.applicants.push({
+                  id: Date.now() + i, name: cols[2], subject: cols[1] || state.settings.subject,
+                  birth: cols[4] || '', cert: cols[8] || '2급', gradYn: cols[10] === '수학' ? 'Y' : 'N',
+                  pool: cols[7] || 'X', verified: false, remark: '', careers: [], r1QualGrades: [], ivGrades: {}, dmGrades: {}
+                });
+                added++;
+              }
+            }
+            saveState(); renderActiveTab();
+            showToast(`CSV에서 ${added}명의 명단을 가져왔습니다.`, 'success');
+          }
+        } catch (err) { showToast('파일 형식을 확인해주세요.', 'error'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /*************************************************************************
+     * 5. [1. 기본 설정] 탭
+     *************************************************************************/
+    function renderSettingsTab() {
+      const s = state.settings;
+      const wSum = (Number(s.weightRound1) || 0) + (Number(s.weightInterview) || 0) + (s.demoEnabled ? (Number(s.weightDemo) || 0) : 0);
+      const el = document.getElementById('tab-settings');
+      el.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy-900">1. 기본 설정</h2>
+              <p class="text-xs text-slate-500">변경 후 [설정 적용 및 저장]을 누르면 전체 화면에 즉시 반영됩니다.</p>
+            </div>
+            <button onclick="applySettings()" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-amberx-100 text-sm font-bold shadow">설정 적용 및 저장</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 grid grid-cols-2 gap-3 text-sm">
+              <div><label class="form-label">학교명</label><input id="s-school" value="${s.schoolName}" class="form-input" /></div>
+              <div><label class="form-label">채용 교과</label><input id="s-subject" value="${s.subject}" class="form-input" /></div>
+              <div><label class="form-label">1차 심사일</label><input id="s-r1date" type="date" value="${s.round1Date}" class="form-input" /></div>
+              <div><label class="form-label">2차 심사일</label><input id="s-r2date" type="date" value="${s.round2Date}" class="form-input" /></div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-navy-900">최종 점수 배점 (합계 100점)</span>
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${wSum === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">합계: ${wSum}점</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="form-label">1차 서류</label><input id="s-w1" type="number" value="${s.weightRound1}" class="form-input" /></div>
+                <div><label class="form-label">2차 면접</label><input id="s-w2" type="number" value="${s.weightInterview}" class="form-input" /></div>
+                <div><label class="form-label">수업실연</label><input id="s-w3" type="number" value="${s.demoEnabled ? s.weightDemo : 0}" ${!s.demoEnabled ? 'disabled' : ''} class="form-input" /></div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="s-demo-on" type="checkbox" ${s.demoEnabled ? 'checked' : ''} onchange="state.settings.demoEnabled=this.checked; if(!this.checked){state.settings.weightRound1=40;state.settings.weightInterview=60;state.settings.weightDemo=0;}else{state.settings.weightRound1=20;state.settings.weightInterview=40;state.settings.weightDemo=40;} renderSettingsTab();" class="w-4 h-4 accent-navy-900" />
+                2차 수업실연 실시
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div><label class="form-label">2차 대상 인원(명)</label><input id="s-r2cnt" type="number" min="1" value="${s.round2Count}" class="form-input" /></div>
+            <div><label class="form-label">최종 추천 인원(명)</label><input id="s-reccnt" type="number" min="1" value="${s.recommendCount}" class="form-input" /></div>
+            <div>
+              <label class="form-label">동점자 처리</label>
+              <select id="s-tie" class="form-input">
+                <option value="round2" ${s.tieBreaker === 'round2' ? 'selected' : ''}>2차 점수 우선</option>
+                <option value="round1" ${s.tieBreaker === 'round1' ? 'selected' : ''}>1차 점수 우선</option>
+                <option value="shared" ${s.tieBreaker === 'shared' ? 'selected' : ''}>공동 순위</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">소수 자릿수</label>
+              <select id="s-dec" class="form-input">
+                <option value="0" ${s.decimals == 0 ? 'selected' : ''}>0자리</option>
+                <option value="1" ${s.decimals == 1 ? 'selected' : ''}>1자리</option>
+                <option value="2" ${s.decimals == 2 ? 'selected' : ''}>2자리</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <h3 class="text-sm font-bold text-navy-900">심사위원 설정 (최대 10명)</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold w-28">1차 인원/성명</span>
+              <input id="s-r1jc" type="number" min="1" max="10" value="${s.round1JudgeCount}" class="w-16 px-2 py-1 border rounded text-xs bg-white" />
+              <div class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                ${Array.from({ length: 10 }, (_, i) => `<input id="s-r1j-${i}" value="${s.round1Judges[i] || `심사위원${i+1}`}" class="px-2 py-1 text-xs border rounded ${i >= s.round1JudgeCount ? 'bg-slate-200 text-slate-400' : 'bg-white'}" />`).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold w-28">2차 인원/성명</span>
+              <input id="s-r2jc" type="number" min="1" max="10" value="${s.round2JudgeCount}" class="w-16 px-2 py-1 border rounded text-xs bg-white" />
+              <div class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                ${Array.from({ length: 10 }, (_, i) => `<input id="s-r2j-${i}" value="${s.round2Judges[i] || `심사위원${i+1}`}" class="px-2 py-1 text-xs border rounded ${i >= s.round2JudgeCount ? 'bg-slate-200 text-slate-400' : 'bg-white'}" />`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applySettings() {
+      const s = state.settings;
+      s.schoolName = document.getElementById('s-school').value.trim() || '상북중학교';
+      s.subject = document.getElementById('s-subject').value.trim() || '일반사회';
+      s.round1Date = document.getElementById('s-r1date').value;
+      s.round2Date = document.getElementById('s-r2date').value;
+      s.weightRound1 = Number(document.getElementById('s-w1').value) || 0;
+      s.weightInterview = Number(document.getElementById('s-w2').value) || 0;
+      s.weightDemo = s.demoEnabled ? (Number(document.getElementById('s-w3').value) || 0) : 0;
+      s.round2Count = Math.max(1, Number(document.getElementById('s-r2cnt').value) || 1);
+      s.recommendCount = Math.max(1, Number(document.getElementById('s-reccnt').value) || 1);
+      s.tieBreaker = document.getElementById('s-tie').value;
+      s.decimals = Number(document.getElementById('s-dec').value);
+      s.round1JudgeCount = Math.min(10, Math.max(1, Number(document.getElementById('s-r1jc').value) || 3));
+      s.round2JudgeCount = Math.min(10, Math.max(1, Number(document.getElementById('s-r2jc').value) || 3));
+      for (let i = 0; i < 10; i++) {
+        s.round1Judges[i] = document.getElementById(`s-r1j-${i}`).value.trim() || `심사위원${i+1}`;
+        s.round2Judges[i] = document.getElementById(`s-r2j-${i}`).value.trim() || `심사위원${i+1}`;
+      }
+      saveState(); updateHeader(); renderActiveTab();
+      showToast('설정이 적용되었습니다.', 'success');
+    }
+
+    /*************************************************************************
+     * 6. [2. 1차 서류], [3. 2차 면접], [4. 2차 수업실연] 탭 (빠른 등급 입력)
+     *************************************************************************/
+    const GRADE_CYCLE = ['', 'A', 'B', 'C', 'D'];
+    function cycleR1Qual(appIdx, jIdx) {
+      const a = state.applicants[appIdx];
+      if (!a.r1QualGrades) a.r1QualGrades = [];
+      const cur = a.r1QualGrades[jIdx] || '';
+      a.r1QualGrades[jIdx] = GRADE_CYCLE[(GRADE_CYCLE.indexOf(cur) + 1) % GRADE_CYCLE.length];
+      saveState(); renderActiveTab();
+    }
+    function keyR1Qual(e, appIdx, jIdx) {
+      const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '0': '', 'Backspace': '', 'Delete': '' };
+      if (map[e.key] !== undefined) {
+        e.preventDefault();
+        if (!state.applicants[appIdx].r1QualGrades) state.applicants[appIdx].r1QualGrades = [];
+        state.applicants[appIdx].r1QualGrades[jIdx] = map[e.key];
+        saveState(); renderActiveTab();
+      }
+    }
+    function cycleR2(appIdx, key, itemId, jIdx) {
+      const a = state.applicants[appIdx];
+      if (!a[key]) a[key] = {};
+      if (!a[key][itemId]) a[key][itemId] = [];
+      const cur = a[key][itemId][jIdx] || '';
+      a[key][itemId][jIdx] = GRADE_CYCLE[(GRADE_CYCLE.indexOf(cur) + 1) % GRADE_CYCLE.length];
+      saveState(); renderActiveTab();
+    }
+    function keyR2(e, appIdx, key, itemId, jIdx) {
+      const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '0': '', 'Backspace': '', 'Delete': '' };
+      if (map[e.key] !== undefined) {
+        e.preventDefault();
+        const a = state.applicants[appIdx];
+        if (!a[key]) a[key] = {};
+        if (!a[key][itemId]) a[key][itemId] = [];
+        a[key][itemId][jIdx] = map[e.key];
+        saveState(); renderActiveTab();
+      }
+    }
+
+    function renderRound1Tab(computed) {
+      const s = state.settings;
+      const jc = s.round1JudgeCount;
+      document.getElementById('tab-round1').innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg font-extrabold text-navy-900">2. 1차 서류심사</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900 text-xs font-bold">정량 30점 자동연동 + 정성 ${computed.r1QualMax}점</span>
+          </div>
+          <span class="text-xs text-slate-500">정성 칸 클릭(순환) 또는 키보드 <b>1(A)/2(B)/3(C)/4(D)</b></span>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[820px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-center">
+                <th rowspan="2" class="p-2 border border-navy-700 w-12">번호</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-24">성명</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-20">증빙</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-24">정량(30)<br><span class="text-[10px] font-normal text-amberx-100">자동연동</span></th>
+                <th colspan="${jc}" class="p-1.5 border border-navy-700 bg-navy-800">${s.r1QualItem.name} (정성 A${s.r1QualItem.A}/B${s.r1QualItem.B}/C${s.r1QualItem.C}/D${s.r1QualItem.D})</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-20">정성평균</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-24 bg-navy-800">1차 총점(${computed.r1Max})</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-14">순위</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-16">2차대상</th>
+              </tr>
+              <tr class="bg-navy-100 text-navy-900 text-[11px] text-center">
+                ${Array.from({ length: jc }, (_, j) => `<th class="p-1 border border-slate-300">${s.round1Judges[j]}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${computed.list.map(e => `
+                <tr class="border-b border-slate-200 hover:bg-slate-50 text-center">
+                  <td class="p-2 calc-cell">${e.no}</td>
+                  <td class="p-2 font-bold text-navy-900">${e.app.name}</td>
+                  <td class="p-2">${e.app.verified ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">증빙 확인</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">미확인</span>`}</td>
+                  <td class="p-2 font-extrabold text-amberx-700 bg-amberx-50">${e.q.quantTotal}</td>
+                  ${Array.from({ length: jc }, (_, j) => {
+                    const g = (e.app.r1QualGrades && e.app.r1QualGrades[j]) || '';
+                    return `<td class="p-1 border-r border-slate-100"><button onclick="cycleR1Qual(${e.idx},${j})" onkeydown="keyR1Qual(event,${e.idx},${j})" class="grade-btn ${g ? 'grade-'+g : ''}">${g ? `${g}(${s.r1QualItem[g]})` : '-'}</button></td>`;
+                  }).join('')}
+                  <td class="p-2 calc-cell">${e.r1QualCnt > 0 ? formatNum(e.r1QualAvg) : '-'}</td>
+                  <td class="p-2 font-extrabold text-navy-900 bg-navy-50">${formatNum(e.r1Total)}</td>
+                  <td class="p-2 calc-cell">${e.r1Rank}</td>
+                  <td class="p-2 font-extrabold text-base ${e.isRound2 ? 'text-navy-900' : 'text-slate-300'}">${e.isRound2 ? '○' : ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRound2Tab(mode, computed) {
+      const s = state.settings;
+      const isDemo = mode === 'demo';
+      const el = document.getElementById(`tab-${mode}`);
+      if (isDemo && !s.demoEnabled) {
+        el.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center space-y-2"><h2 class="text-lg font-extrabold text-navy-900">2차 수업실연 미실시</h2><p class="text-xs text-slate-500">기본 설정에서 미실시로 선택되어 최종 점수에서 제외됩니다.</p><button onclick="switchTab('settings')" class="mt-2 px-4 py-2 rounded-lg bg-navy-900 text-amberx-100 text-xs font-bold">기본 설정으로 이동</button></div>`;
+        return;
+      }
+      const items = isDemo ? s.demoItems : s.interviewItems;
+      const key = isDemo ? 'dmGrades' : 'ivGrades';
+      const maxS = isDemo ? computed.dmMax : computed.ivMax;
+      const jc = s.round2JudgeCount;
+      el.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-extrabold text-navy-900">${isDemo ? '4. 2차 수업실연' : '3. 2차 면접'} 심사</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900 text-xs font-bold">대상자 ${computed.r2List.length}명 · 만점 ${maxS}점</span>
+          </div>
+          <span class="text-xs text-slate-500">클릭(순환) 또는 키보드 <b>1(A)/2(B)/3(C)/4(D)</b></span>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[850px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-center">
+                <th rowspan="2" class="p-2 border border-navy-700 w-12">번호</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-24">성명</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-20">${isDemo ? '수업실연' : '면접점수'}</th>
+                <th rowspan="2" class="p-2 border border-navy-700 w-14">순위</th>
+                ${items.map(it => `<th colspan="${jc}" class="p-1.5 border border-navy-700 bg-navy-800">${it.name} (A${it.A}/B${it.B}/C${it.C}/D${it.D})</th>`).join('')}
+              </tr>
+              <tr class="bg-navy-100 text-navy-900 text-[11px] text-center">
+                ${items.map(() => Array.from({ length: jc }, (_, j) => `<th class="p-1 border border-slate-300">${s.round2Judges[j]}</th>`).join('')).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${computed.r2List.map(e => `
+                <tr class="border-b border-slate-200 hover:bg-slate-50 text-center">
+                  <td class="p-2 calc-cell">${e.no}</td>
+                  <td class="p-2 font-bold text-navy-900">${e.app.name}</td>
+                  <td class="p-2 font-extrabold text-navy-900 bg-navy-50">${(isDemo ? e.dmFilled : e.ivFilled) > 0 ? formatNum(isDemo ? e.dmTotal : e.ivTotal) : '-'}</td>
+                  <td class="p-2 calc-cell">${isDemo ? '-' : (e.ivRank ?? '-')}</td>
+                  ${items.map(it => Array.from({ length: jc }, (_, j) => {
+                    const g = (e.app[key] && e.app[key][it.id] && e.app[key][it.id][j]) || '';
+                    return `<td class="p-1 border-r border-slate-100"><button onclick="cycleR2(${e.idx},'${key}','${it.id}',${j})" onkeydown="keyR2(event,${e.idx},'${key}','${it.id}',${j})" class="grade-btn ${g ? 'grade-'+g : ''}">${g ? `${g}(${it[g]})` : '-'}</button></td>`;
+                  }).join('')).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 7. [5. 최종 결과] 탭 및 출력물 미리보기
+     *************************************************************************/
+    function renderResultsTab(computed) {
+      const s = state.settings;
+      const wSum = (Number(s.weightRound1) || 0) + (Number(s.weightInterview) || 0) + (s.demoEnabled ? (Number(s.weightDemo) || 0) : 0);
+      const unverified = computed.list.filter(e => !e.app.verified).length;
+      const warnings = [];
+      if (wSum !== 100) warnings.push(`배점 합계가 ${wSum}점입니다. (100점 필요)`);
+      if (unverified > 0) warnings.push(`증빙 미확인 응시자가 ${unverified}명 있습니다.`);
+      if (computed.duplicateNames.length > 0) warnings.push(`동명이인 발견: ${computed.duplicateNames.join(', ')}`);
+
+      const top = computed.sortedFinal.find(e => e.finalRank === 1);
+      const el = document.getElementById('tab-results');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <div class="xl:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h2 class="text-lg font-extrabold text-navy-900">심사 진행 현황 및 자동 진단</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <div onclick="switchTab('intake')" class="cursor-pointer p-3 rounded-xl bg-slate-50 border hover:border-amberx-500"><b>0. 접수·정량</b><div class="text-navy-900 font-bold mt-1">${computed.list.length}명 (미확인 ${unverified})</div></div>
+              <div onclick="switchTab('round1')" class="cursor-pointer p-3 rounded-xl bg-slate-50 border hover:border-amberx-500"><b>2. 1차 서류</b><div class="text-navy-900 font-bold mt-1">${computed.list.filter(x=>x.r1Status==='완료').length}/${computed.list.length}명 완료</div></div>
+              <div onclick="switchTab('interview')" class="cursor-pointer p-3 rounded-xl bg-slate-50 border hover:border-amberx-500"><b>3. 2차 면접</b><div class="text-navy-900 font-bold mt-1">${computed.r2List.filter(x=>x.ivStatus==='완료').length}/${computed.r2List.length}명 완료</div></div>
+              <div onclick="switchTab('demo')" class="cursor-pointer p-3 rounded-xl bg-slate-50 border hover:border-amberx-500"><b>4. 수업실연</b><div class="text-navy-900 font-bold mt-1">${s.demoEnabled ? '실시' : '미실시'}</div></div>
+              <div class="col-span-2 p-3 rounded-xl bg-amberx-50 border border-amberx-500/40"><b>5. 최종 1순위 추천</b><div class="text-amberx-700 font-extrabold mt-1">${top ? `${top.app.name} (${formatNum(top.finalTotal)}점)` : '산출 대기'}</div></div>
+            </div>
+            <div class="rounded-xl p-3 text-xs ${warnings.length === 0 ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-800'}">
+              ${warnings.length === 0 ? '✓ 확인할 사항이 없습니다. 최종 결과표를 출력하세요.' : warnings.map(w => `<div>⚠ ${w}</div>`).join('')}
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2">
+            <h3 class="text-base font-extrabold text-navy-900 mb-2">A4 공문서 출력 미리보기</h3>
+            <button onclick="openPrint('r1_sum')" class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-navy-100 border text-xs font-bold text-left flex justify-between"><span>1차 집계표</span><span>→</span></button>
+            <button onclick="openPrint('r1_judge')" class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-navy-100 border text-xs font-bold text-left flex justify-between"><span>1차 심사위원별 채점표</span><span>→</span></button>
+            <button onclick="openPrint('r2_judge')" class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-navy-100 border text-xs font-bold text-left flex justify-between"><span>2차 심사위원별 채점표</span><span>→</span></button>
+            <button onclick="openPrint('final')" class="w-full py-2 px-3 rounded-lg bg-amberx-100 hover:bg-amber-200 border border-amberx-500/40 text-xs font-extrabold text-left flex justify-between"><span>최종 결과표</span><span>→</span></button>
+            <button onclick="openPrint('manual')" class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-navy-100 border text-xs font-bold text-left flex justify-between"><span>수기용 평가표</span><span>→</span></button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-center">
+                <th class="p-2 border border-navy-700 w-14">번호</th>
+                <th class="p-2 border border-navy-700 w-24">성명</th>
+                <th class="p-2 border border-navy-700">1차(환산 ${s.weightRound1})</th>
+                <th class="p-2 border border-navy-700">면접(환산 ${s.weightInterview})</th>
+                ${s.demoEnabled ? `<th class="p-2 border border-navy-700">수업(환산 ${s.weightDemo})</th>` : ''}
+                <th class="p-2 border border-navy-700 bg-navy-800 w-24">최종점수</th>
+                <th class="p-2 border border-navy-700 bg-navy-800 w-16">순위</th>
+                <th class="p-2 border border-navy-700 bg-navy-800 w-28">결과</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${computed.r2List.map(e => `
+                <tr class="border-b border-slate-200 text-center ${e.resultLabel ? 'bg-amberx-50' : 'hover:bg-slate-50'}">
+                  <td class="p-2 calc-cell">${e.no}</td>
+                  <td class="p-2 font-bold text-navy-900">${e.app.name}</td>
+                  <td class="p-2">${formatNum(e.r1Total)} → <b>${formatNum(e.r1Conv)}</b></td>
+                  <td class="p-2">${formatNum(e.ivTotal)} → <b>${formatNum(e.ivConv)}</b></td>
+                  ${s.demoEnabled ? `<td class="p-2">${formatNum(e.dmTotal)} → <b>${formatNum(e.dmConv)}</b></td>` : ''}
+                  <td class="p-2 font-extrabold text-navy-900 bg-navy-50">${e.isFinalComplete ? formatNum(e.finalTotal) : '-'}</td>
+                  <td class="p-2 font-extrabold">${e.finalRank ?? '-'}</td>
+                  <td class="p-2">${e.resultLabel ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amberx-600 text-white">${e.resultLabel}</span>` : ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openPrint(type) {
+      const c = computeAllData(), s = state.settings;
+      let html = '';
+      if (type === 'r1_sum') {
+        html = `<div class="print-page bg-white w-full max-w-[210mm] p-8 shadow border text-xs"><h2 class="text-xl font-extrabold text-center mb-4">${s.schoolName} 1차 서류심사 집계표</h2><table class="w-full border-collapse border border-slate-800 text-center"><tr class="bg-slate-100"><th class="border p-2">번호</th><th class="border p-2">성명</th><th class="border p-2">정량(30)</th><th class="border p-2">정성평균</th><th class="border p-2">총점(${c.r1Max})</th><th class="border p-2">순위</th><th class="border p-2">2차대상</th></tr>${c.list.map(e=>`<tr><td class="border p-2">${e.no}</td><td class="border p-2 font-bold">${e.app.name}</td><td class="border p-2">${e.q.quantTotal}</td><td class="border p-2">${formatNum(e.r1QualAvg)}</td><td class="border p-2 font-bold">${formatNum(e.r1Total)}</td><td class="border p-2">${e.r1Rank}</td><td class="border p-2">${e.isRound2?'○':''}</td></tr>`).join('')}</table></div>`;
+      } else if (type === 'final') {
+        html = `<div class="print-page bg-white w-full max-w-[210mm] p-8 shadow border text-xs"><h2 class="text-xl font-extrabold text-center mb-4">${s.schoolName} 계약제 교원 채용 최종 결과표</h2><table class="w-full border-collapse border border-slate-800 text-center"><tr class="bg-slate-100"><th class="border p-2">번호</th><th class="border p-2">성명</th><th class="border p-2">1차 환산</th><th class="border p-2">면접 환산</th><th class="border p-2">최종점수</th><th class="border p-2">순위</th><th class="border p-2">결과</th></tr>${c.r2List.map(e=>`<tr><td class="border p-2">${e.no}</td><td class="border p-2 font-bold">${e.app.name}</td><td class="border p-2">${formatNum(e.r1Conv)}</td><td class="border p-2">${formatNum(e.ivConv)}</td><td class="border p-2 font-bold">${formatNum(e.finalTotal)}</td><td class="border p-2">${e.finalRank??'-'}</td><td class="border p-2 font-bold">${e.resultLabel}</td></tr>`).join('')}</table></div>`;
+      } else {
+        html = `<div class="print-page bg-white w-full max-w-[210mm] p-8 shadow border text-xs"><h2 class="text-xl font-extrabold text-center mb-4">${s.schoolName} 심사 채점표 / 수기용 평가표</h2><p class="text-center mb-4">채용 교과: ${s.subject} · 심사위원: _____________ (서명)</p><table class="w-full border-collapse border border-slate-800 text-center"><tr class="bg-slate-100"><th class="border p-2">항목</th><th class="border p-2">A</th><th class="border p-2">B</th><th class="border p-2">C</th><th class="border p-2">D</th><th class="border p-2">평정점</th></tr>${s.interviewItems.map(it=>`<tr><td class="border p-3 font-bold">${it.name}</td><td class="border p-3">${it.A}</td><td class="border p-3">${it.B}</td><td class="border p-3">${it.C}</td><td class="border p-3">${it.D}</td><td class="border p-3"></td></tr>`).join('')}</table></div>`;
+      }
+      document.getElementById('print-modal-body').innerHTML = html;
+      document.getElementById('print-area').innerHTML = html;
+      const m = document.getElementById('print-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closePrintModal() {
+      const m = document.getElementById('print-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab(state.activeTab || 'intake');
+    });
+  </script>
+</body>
+</html>
